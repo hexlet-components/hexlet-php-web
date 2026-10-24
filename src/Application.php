@@ -34,11 +34,7 @@ final class Application
                 continue;
             }
 
-            $arguments = array_filter(
-                $matches,
-                static fn($key): bool => is_string($key),
-                ARRAY_FILTER_USE_KEY
-            );
+            $arguments = array_filter($matches, static fn($key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
 
             $meta = [
                 'method' => $method,
@@ -46,7 +42,7 @@ final class Application
             ];
 
             $params = $method === 'POST' ? $_POST : $_GET;
-            $content = (string) ($route['handler'])($meta, $params, $arguments);
+            $content = (string) $route['handler']($meta, $params, $arguments);
             echo $content;
             return;
         }
@@ -61,16 +57,13 @@ final class Application
             $pattern = '\\/';
         } else {
             $segments = explode('/', trim($path, '/'));
-            $compiledSegments = array_map(
-                static function (string $segment): string {
-                    if (preg_match('/^:([a-zA-Z_][a-zA-Z0-9_]*)$/', $segment, $match) === 1) {
-                        return sprintf('(?P<%s>[\\w-]+)', $match[1]);
-                    }
+            $compiledSegments = array_map(static function (string $segment): string {
+                if (preg_match('/^:([a-zA-Z_][a-zA-Z0-9_]*)$/', $segment, $match) === 1) {
+                    return sprintf('(?P<%s>[\\w-]+)', $match[1]);
+                }
 
-                    return preg_quote($segment, '/');
-                },
-                $segments
-            );
+                return preg_quote($segment, '/');
+            }, $segments);
             $pattern = '\\/' . implode('\\/', $compiledSegments);
         }
 
